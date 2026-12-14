@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Global Minds DPDP Platform</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">Global Minds</div>
+        <nav aria-label="Primary navigation">
+          <a class="active" href="#overview">Overview</a>
+          <a href="#organisations">Organisations</a>
+          <a href="#sources">Data Sources</a>
+          <a href="#inventory">Inventory</a>
+          <a href="#consent">Consent</a>
+          <a href="#rights">Data Principal Rights</a>
+          <a href="#incidents">Incidents</a>
+          <a href="#audit">Audit Evidence</a>
+        </nav>
+      </aside>
+      <main>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">DPDP Governance Workspace</p>
+            <h1>Compliance overview</h1>
+          </div>
+          <div class="tenant-control">
+            <label for="tenant-id">Tenant ID</label>
+            <input id="tenant-id" spellcheck="false" placeholder="Tenant UUID" />
+          </div>
+        </header>
+
+        <section id="overview" class="grid">
+          <article class="card">
+            <p class="label">API status</p>
+            <strong id="api-status">Checking...</strong>
+            <span id="api-detail">Waiting for readiness</span>
+          </article>
+          <article class="card">
+            <p class="label">Database</p>
+            <strong id="database-status">Checking...</strong>
+            <span>Readiness dependency</span>
+          </article>
+          <article class="card">
+            <p class="label">Deployments</p>
+            <strong>Foundation</strong>
+            <span>API and tenant boundary</span>
+          </article>
+        </section>
+
+        <section id="organisations" class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Organisation management</p>
+              <h2>Legal entities</h2>
+            </div>
+            <button id="refresh-organisations" type="button">Refresh</button>
+          </div>
+          <form id="organisation-form">
+            <label>
+              Legal name
+              <input name="legalName" required maxlength="255" />
+            </label>
+            <label>
+              Jurisdiction
+              <input name="jurisdiction" maxlength="100" />
+            </label>
+            <button type="submit">Add entity</button>
+          </form>
+          <div id="organisation-list" class="entity-list">
+            <p class="muted">Enter a tenant UUID to load organisations.</p>
+          </div>
+        </section>
+
+        <section class="notice">
+          <strong>Compliance note</strong>
+          <p>
+            This platform provides governance workflows and evidence. It does not by itself
+            establish legal compliance; qualified Indian privacy review is required.
+          </p>
+        </section>
+      </main>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>

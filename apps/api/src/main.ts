@@ -3,6 +3,8 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { Logger } from '@nestjs/common';
+import { join } from 'path';
+import express from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -27,6 +29,10 @@ async function bootstrap() {
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });
+
+  app.getHttpAdapter().getInstance().use(
+    express.static(join(process.cwd(), 'apps', 'admin-web', 'public')),
+  );
 
   const port = process.env.PORT || 3000;
   await app.listen(port);

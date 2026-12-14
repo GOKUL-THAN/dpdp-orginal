@@ -25,7 +25,8 @@
     "emitDecoratorMetadata": true
   },
   "include": [
-    "apps/api/src/**/*.ts"
+    "apps/api/src/**/*.ts",
+    "tests/**/*.ts"
   ],
   "exclude": ["node_modules", "dist", ".git"]
 }

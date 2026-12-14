@@ -1,9 +1,10 @@
-import { OnModuleInit, Injectable } from '@nestjs/common';
+import { OnModuleInit, Injectable, Logger } from '@nestjs/common';
 import { DataSource, QueryRunner } from 'typeorm';
 
 @Injectable()
 export class DatabaseService implements OnModuleInit {
   private readonly dataSource: DataSource;
+  private readonly logger = new Logger(DatabaseService.name);
 
   constructor() {
     const databaseUrl = process.env.DATABASE_URL;
@@ -13,7 +14,10 @@ export class DatabaseService implements OnModuleInit {
           url: databaseUrl,
           synchronize: false,
           logging: ['error', 'warn'],
-          migrations: ['database/migrations/**/*.ts'],
+          migrations: [
+            'database/migrations/**/*.ts',
+            'dist/database/migrations/**/*.js',
+          ],
         })
       : new DataSource({
           type: 'postgres',
@@ -24,12 +28,28 @@ export class DatabaseService implements OnModuleInit {
           database: process.env.POSTGRES_DB || 'dpdp',
           synchronize: false,
           logging: ['error', 'warn'],
-          migrations: ['database/migrations/**/*.ts'],
+          migrations: [
+            'database/migrations/**/*.ts',
+            'dist/database/migrations/**/*.js',
+          ],
         });
   }
 
   async onModuleInit(): Promise<void> {
-    await this.dataSource.initialize();
+    try {
+      await this.ensureInitialized();
+    } catch (error) {
+      this.logger.error(
+        'Database unavailable during startup; readiness checks will report degraded',
+        error instanceof Error ? error.stack : undefined,
+      );
+    }
+  }
+
+  async ensureInitialized(): Promise<void> {
+    if (!this.dataSource.isInitialized) {
+      await this.dataSource.initialize();
+    }
   }
 
   getDataSource(): DataSource {

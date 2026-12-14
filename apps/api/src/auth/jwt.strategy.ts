@@ -8,7 +8,10 @@ export class JwtStrategy implements CanActivate {
     // Extract tenant ID from x-tenant-id header (existing approach)
     const tenantId = request.headers['x-tenant-id'] as string | undefined;
 
-    if (!tenantId) {
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    if (!tenantId || !uuidPattern.test(tenantId)) {
       request['tenantId'] = undefined;
       request['user'] = undefined;
       return false;

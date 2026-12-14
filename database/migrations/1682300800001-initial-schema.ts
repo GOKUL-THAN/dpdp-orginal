@@ -87,9 +87,7 @@ export class InitialSchema1682300800001 implements MigrationInterface {
 
     // === Tenant Isolation ===
 
-    // ALTER TABLE users ADD CONSTRAINT fk_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id);
-    -- Note: tenant_id column not added here to avoid migration complexity;
-    -- handled via RLS policy instead
+    // Tenant isolation is enforced at the application and RLS policy layers.
 
     // === Audit ===
 
@@ -168,6 +166,33 @@ export class InitialSchema1682300800001 implements MigrationInterface {
     await queryRunner.query(`CREATE INDEX idx_legal_controls_control_id ON legal_controls(control_id)`);
     await queryRunner.query(`CREATE INDEX idx_legal_controls_classification ON legal_controls(classification)`);
     await queryRunner.query(`CREATE INDEX idx_legal_controls_review_status ON legal_controls(legal_review_status)`);
+
+    // === Row-Level Security ===
+    await queryRunner.query(`ALTER TABLE legal_entities ENABLE ROW LEVEL SECURITY`);
+    await queryRunner.query(`ALTER TABLE users ENABLE ROW LEVEL SECURITY`);
+    await queryRunner.query(`ALTER TABLE audit_events ENABLE ROW LEVEL SECURITY`);
+    await queryRunner.query(`ALTER TABLE legal_controls ENABLE ROW LEVEL SECURITY`);
+
+    await queryRunner.query(`
+      CREATE POLICY legal_entities_tenant_isolation ON legal_entities
+      USING (tenant_id::text = current_setting('app.current_tenant_id', true))
+      WITH CHECK (tenant_id::text = current_setting('app.current_tenant_id', true))
+    `);
+    await queryRunner.query(`
+      CREATE POLICY users_tenant_isolation ON users
+      USING (tenant_id::text = current_setting('app.current_tenant_id', true))
+      WITH CHECK (tenant_id::text = current_setting('app.current_tenant_id', true))
+    `);
+    await queryRunner.query(`
+      CREATE POLICY audit_events_tenant_isolation ON audit_events
+      USING (tenant_id::text = current_setting('app.current_tenant_id', true))
+      WITH CHECK (tenant_id::text = current_setting('app.current_tenant_id', true))
+    `);
+    await queryRunner.query(`
+      CREATE POLICY legal_controls_tenant_isolation ON legal_controls
+      USING (tenant_id IS NULL OR tenant_id::text = current_setting('app.current_tenant_id', true))
+      WITH CHECK (tenant_id IS NULL OR tenant_id::text = current_setting('app.current_tenant_id', true))
+    `);
 
     // === Seed Data: Initial Tenants ===
     await queryRunner.query(`

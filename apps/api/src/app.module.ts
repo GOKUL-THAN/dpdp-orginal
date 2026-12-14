@@ -33,9 +33,7 @@ import { HealthController } from './health.controller';
       global: true,
       middleware: {
         mount: true,
-        setup: (_request, _response, next) => {
-          next();
-        },
+        setup: (_cls, _request, _response) => undefined,
       },
     }),
 
