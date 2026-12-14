@@ -1,0 +1,90 @@
+flowchart TB
+  subgraph PEOPLE["People and entry points"]
+    ADMIN["Customer Admin / Privacy / Legal / IT"]
+    PRINCIPAL["Data Principal Portal"]
+    VENDOR["Processor Portal"]
+    AUDITOR["Auditor / Evidence Workspace"]
+  end
+  subgraph EDGE["Secure edge"]
+    WAF["WAF / API Gateway"]
+    IDP["OIDC / SAML / MFA"]
+    AUTHZ["Tenant RBAC + ABAC"]
+  end
+  subgraph CONTROL["DPDP CONTROL PLANE"]
+    UI["Web Apps"]
+    API["Versioned API"]
+    WF["Durable Workflow Engine"]
+    INV["Inventory / Classification"]
+    GOV["Purpose / Basis / Notice"]
+    CONSENT["Consent Ledger"]
+    RIGHTS["Rights / Grievance"]
+    VEND["Processor Governance"]
+    RET["Retention / Legal Hold / Deletion"]
+    INCIDENT["Incident / Breach"]
+    POLICY["Policy Decision / Distribution"]
+    EVIDENCE["Audit / Evidence"]
+    REPORT["Reports / Risk"]
+    BUS["Event Bus / Queue"]
+  end
+  subgraph STORE["Control-plane stores"]
+    PG[("PostgreSQL")]
+    OBJ[("Encrypted Evidence Object Store")]
+    SEARCH[("Metadata Search")]
+    CACHE[("Ephemeral Cache")]
+    KMS["KMS / HSM / Secrets"]
+    SIEM["SIEM / Append-only Archive"]
+  end
+  subgraph AGENT["CUSTOMER CONNECTOR PLANE"]
+    CONNECTOR["Signed Connector Agent"]
+    DISC["Local Discovery"]
+    CLASS["Local Classification / Minimisation"]
+    EXEC["Approved Action Executor"]
+    MTLS["Outbound mTLS / Signed Jobs"]
+  end
+  subgraph SOURCES["Customer environments"]
+    ONPREM["On-prem DBs / NAS / Apps"]
+    AWS["AWS RDS / S3 / Apps"]
+    AZURE["Azure SQL / Blob / ADLS"]
+    GCP["GCP Cloud SQL / BigQuery / GCS"]
+    SAAS["Approved SaaS APIs"]
+  end
+  ADMIN --> WAF
+  PRINCIPAL --> WAF
+  VENDOR --> WAF
+  AUDITOR --> WAF
+  WAF --> IDP --> AUTHZ
+  AUTHZ --> UI
+  AUTHZ --> API
+  UI --> API
+  API --> WF
+  API --> INV
+  API --> GOV
+  API --> CONSENT
+  API --> RIGHTS
+  API --> VEND
+  API --> RET
+  API --> INCIDENT
+  API --> REPORT
+  WF <--> BUS
+  GOV --> POLICY
+  CONSENT --> POLICY
+  RIGHTS --> WF
+  RET --> WF
+  INCIDENT --> WF
+  BUS <--> MTLS
+  MTLS --> CONNECTOR
+  CONNECTOR --> DISC --> CLASS
+  CLASS --> MTLS
+  MTLS --> EXEC
+  EXEC --> ONPREM
+  EXEC --> AWS
+  EXEC --> AZURE
+  EXEC --> GCP
+  EXEC --> SAAS
+  API --> PG
+  INV --> SEARCH
+  EVIDENCE --> OBJ
+  EVIDENCE --> SIEM
+  KMS --- PG
+  KMS --- OBJ
+  KMS --- CONNECTOR
