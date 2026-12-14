@@ -13,6 +13,7 @@ import { WorkflowModule } from './workflow/workflow.module';
 import { OpaModule } from './policy/opa.module';
 import { WorkflowEventsModule } from './workflow-events/workflow-events.module';
 import { AuditModule } from './audit/audit.module';
+import { LegalModule } from './legal/legal.module';
 
 @Module({
   imports: [
@@ -57,6 +58,9 @@ import { AuditModule } from './audit/audit.module';
 
     // Audit module
     AuditModule,
+
+    // Legal control versioning module
+    LegalModule,
   ],
 
   providers: [
