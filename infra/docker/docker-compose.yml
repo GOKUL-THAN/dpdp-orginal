@@ -1,0 +1,119 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dpdp-postgres
+    environment:
+      POSTGRES_DB: dpdp
+      POSTGRES_USER: dpdp
+      POSTGRES_PASSWORD: dpdp
+      POSTGRES_HOST_AUTH_METHOD: 'scram-sha-256'
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U dpdp -d dpdp']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dpdp_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: dpdp-redis
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dpdp_net
+
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: dpdp-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: dpdp
+      RABBITMQ_DEFAULT_PASS: dpdp
+    ports:
+      - '5672:5672'  # AMQP protocol
+      - '15672:15672' # Management UI
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', 'check_port_connectivity']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - dpdp_net
+
+  minio:
+    image: minio/minio:latest
+    container_name: dpdp-minio
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+      # MINIO_BROWSER_REDIRECT_URL: 'http://localhost:9001'
+    command: server /data --console-address ':9001'
+    ports:
+      - '9000:9000'  # API port
+      - '9001:9001'  # Console port
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:9000/minio/health/live']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - minio_data:/data
+    networks:
+      - dpdp_net
+
+  # Keycloak for OIDC/SAML authentication
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.2
+    container_name: dpdp-keycloak
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_POSTGRES_DB: keycloak
+      KC_POSTGRES_USER: keycloak
+      KC_POSTGRES_PASSWORD: keycloak
+      KC_HTTPS_PORT: '8443'
+    ports:
+      - '8080:8080'  # HTTP
+      - '8443:8443'  # HTTPS
+    command: start-dev
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:8080/realms/master']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - keycloak_data:/opt/keycloak/standalone/data
+    networks:
+      - dpdp_net
+
+volumes:
+  pg_data:
+    driver: local
+  redis_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  minio_data:
+    driver: local
+  keycloak_data:
+    driver: local
+
+networks:
+  dpdp_net:
+    driver: bridge
