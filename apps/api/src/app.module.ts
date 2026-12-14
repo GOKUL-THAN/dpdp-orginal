@@ -16,6 +16,7 @@ import { AuditModule } from './audit/audit.module';
 import { LegalModule } from './legal/legal.module';
 import { CloudModule } from './cloud/cloud.module';
 import { KeyManagementModule } from './key-management/key-management.module';
+import { DeploymentModule } from './deployment/deployment.module';
 
 @Module({
   imports: [
@@ -69,6 +70,9 @@ import { KeyManagementModule } from './key-management/key-management.module';
 
     // Key management module
     KeyManagementModule,
+
+    // Deployment module
+    DeploymentModule,
   ],
 
   providers: [
