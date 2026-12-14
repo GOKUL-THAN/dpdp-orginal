@@ -6,6 +6,8 @@ import { RolesModule } from './roles/roles.module';
 import { ConfigModule } from '@nestjs/config';
 import { TenantContextService } from './shared/tenant-context.service';
 import { ClsModule } from 'nestjs-cls';
+import { GlobalExceptionFilter } from './exception.filter';
+import { LoggingInterceptor } from './logging.interceptor';
 
 @Module({
   imports: [
@@ -35,6 +37,13 @@ import { ClsModule } from 'nestjs-cls';
     UsersModule,
     RolesModule,
   ],
-  providers: [TenantContextService],
+
+  providers: [
+    TenantContextService,
+    GlobalExceptionFilter,
+    LoggingInterceptor,
+  ],
+
+  controllers: [],
 })
 export class AppModule {}
