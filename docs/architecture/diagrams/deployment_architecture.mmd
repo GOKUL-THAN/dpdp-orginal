@@ -1,0 +1,54 @@
+# Deployment Architecture Diagram
+
+```mermaid
+graph TB
+    %% Deployment Models
+    subgraph "Model A: SaaS"
+        direction TB
+        SA_CC[Central Control Plane] -->|Customer-hosted| SA_AG[Connector Agents]
+        SA_CC -.|SaaS platform.| SA_CC
+    end
+
+    subgraph "Model B: Dedicated Cloud"
+        direction TB
+        DB_CC[Dedicated Control Plane] -->|Customer cloud account| DB_AG[Connector Agents]
+        DB_CC -->|Customer-managed| DB_CC
+    end
+
+    subgraph "Model C: Hybrid"
+        direction TB
+        HC_CC[Partial Central Plane] -->|Customer cloud| HC_CC
+        HC_CC -->|On-prem agents| HC_AG[Connector Agents]
+        HC_AG -->|On-prem sources| HC_CC
+    end
+
+    subgraph "Model D: Fully On-Premises"
+        direction TB
+        OP_CC[On-Premises Control Plane] -->|Full deployment| OP_AG[Connector Agents]
+        OP_CC -->|On-prem DB| OP_DB[(PostgreSQL)]
+        OP_CC -->|On-prem Cache| OP_Cache[Redis]
+        OP_CC -->|On-prem Broker| OP_Broker[RabbitMQ]
+    end
+
+    %% Common Components
+    subgraph "Common (All Models)"
+        direction TB
+        API[NestJS API Gateway] -->|Auth/Rate Limit| GW[Connector Gateway]
+        GW -->|mTLS| AG[Connector Agents]
+        AG -->|Databases| DB_Instances[PostgreSQL/MySQL/SQL/AWS/Azure/GCP]
+        AG -->|Files| FS[File Systems]
+    end
+
+    %% Style
+    classDef saas fill:#e3f2fd,stroke:#1565c0,stroke-dasharray: 5 5
+    classDef dedicated fill:#e8f5e9,stroke:#2e7d32,stroke-dasharray: 5 5
+    classDef hybrid fill:#fff3e0,stroke:#ff9800,stroke-dasharray: 2 2
+    classDef onprem fill:#e1f5fe,stroke:#01579b,stroke-dasharray: 4 4
+    classDef common fill:#ffebee,string:#c62828
+
+    class SA_CC saas
+    class DB_CC dedicated
+    class HC_CC hybrid
+    class OP_CC onprem
+    class API,GW,AG common
+```

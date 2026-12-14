@@ -1,0 +1,42 @@
+# Connector Communication Architecture
+
+```mermaid
+sequenceDiagram
+    participant Platform as Central Platform
+    participant Agent as Go Connector Agent
+    participant DB as Local Database
+    participant FS as File System
+    
+    %% Heartbeat
+    Note over Agent, Platform: Normal Operation
+    
+    loop Every 30 seconds
+        Agent->>Platform: Heartbeat (mTLS)
+        Platform-->>Agent: Job Queue (Signed)
+    end
+    
+    %% Job Execution
+    Agent->>Agent: Verify Job Signature
+    Agent->>Agent: Check Allowlist
+    Agent->>Agent: Check Resource Limits
+    
+    Agent->>DB: Execute Authorised Action
+    DB-->>Agent: Query Results
+    
+    Agent->>Agent: Mask PII in Evidence
+    Agent->>Platform: Return Evidence (mTLS)
+    
+    %% Certificate Rotation
+    note over Agent, Platform: Certificate Rotation (every 24h)
+        Agent->>Platform: Cert Rotation Request
+        Platform->>Agent: New Cert (Signed)
+        Agent->>Agent: Update TLS Config
+    end
+    
+    %% Offline Mode
+    note over Agent, Platform: Offline Operation
+        Agent->>Agent: Process Queue Offline
+        Agent->>Platform: Reduced Heartbeat
+        Platform->>Agent: Acknowledge Offline
+    end
+```

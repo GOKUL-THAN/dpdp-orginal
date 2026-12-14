@@ -1,0 +1,55 @@
+# Data Flow Diagram
+
+```mermaid
+flowchart TB
+    %% Sources
+    subgraph "On-Premises Sources"
+        PF[PostgreSQL] -->|Connector Agent (mTLS)| GW
+        MQ[MySQL] -->|Connector Agent (mTLS)| GW
+        SF[SQL Server] -->|Connector Agent (mTLS)| GW
+        OR[Oracle] -->|Connector Agent (mTLS)| GW
+        MN[MongoDB] -->|Connector Agent (mTLS)| GW
+        FL[File Servers] -->|Agent (mTLS)| GW
+    end
+
+    %% Cloud Sources
+    subgraph "Cloud Sources"
+        AR[AWS RDS] -->|Connector (SigV4)| GW
+        AZ[Azure SQL] -->|Connector (OAuth)| GW
+        GQ[Cloud SQL] -->|Connector (OAuth)| GW
+        SB[S3 Bucket] -->|Connector (SigV4)| GW
+    end
+
+    %% Central Platform
+    subgraph "Global Minds Platform"
+        direction TB
+        DP[Data Discovery] -->|Metadata| CL[Classification]
+        CL -->|Classification| IN[Inventory]
+        IN -->|Inventory| CC[Control Plane]
+        CC -->|Policies| WP[Workflow Engine]
+        WP -->|Events| EB[Event Bus]
+    end
+
+    %% Data Flow
+    GW[Connector Gateway] -->|Metadata| DP
+    DP -->|Classification hints| CL
+    CL -->|Classified data| IN
+    IN -->|Inventory records| CC
+    CC -->|Workflow triggers| WP
+    WP -->|Events| EB
+    EB -->|Consent events| CS[Consent Management]
+    EB -->|Rights requests| RS[Rights Management]
+    EB -->|Erasure requests| ES[Erasure Management]
+    EB -->|Incident events| IS[Incident Management]
+
+    %% Style
+    classDef source fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    classDef platform fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    classDef event fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+    classDef gateway fill:#ffe0b2,orange stroke-width:2px
+
+    class PF,MQ,SF,OR,MN,FL source
+    class DP,CL,IN,CC,WP,CS,RS,ES,EB platform
+    class GW gateway
+    class EB event
+```

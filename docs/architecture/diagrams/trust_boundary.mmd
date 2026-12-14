@@ -1,0 +1,56 @@
+# Trust Boundary Diagram
+
+```mermaid
+flowchart TB
+    %% Trust zones
+    subgraph "Zone 1: Public Internet"
+        direction TB
+        UI[Web UI / Portal] -->|HTTPS| FW[Firewall/NAT]
+    end
+
+    subgraph "Zone 2: DMZ"
+        direction TB
+        FW -->|mTLS| GW[Connector Gateway]
+        GW -->|HTTPS| API[NestJS API Gateway]
+    end
+
+    subgraph "Zone 3: Internal Network (Control Plane)"
+        direction TB
+        API -->|Postgres| DB[(PostgreSQL with RLS)]
+        API -->|Redis| Cache[Redis Cache]
+        API -->|RabbitMQ| Broker[RabbitMQ Broker]
+        API -->|MinIO| Obj[Object Storage MinIO]
+        API -->|Keycloak| IdP[Identity Provider]
+    end
+
+    subgraph "Zone 4: Customer Infrastructure (Outbound-Only)"
+        direction TB
+        note N1 "Outbound-only\nconnectivity by default"
+        CA[Connector Agent (Go)] -->|mTLS| API
+        note N2 "Never inbound\nfrom platform"
+        API -.|Signed jobs| CA
+    end
+
+    %% Security controls
+    subgraph "Zone 5: Data Stores (Tenants)"
+        direction TB
+        TNA[Tenant A DB] -.|RLS: tenant_id.| TNB[Tenant B DB]
+        TNA -->|Connector Jobs| CA
+        TNB -->|Connector Jobs| CA
+    end
+
+    %% Security annotations
+    classDef zone fill:#e8f4fd,stroke:#1565c0,stroke-width:2px,stroke:#90caf9
+    classDef data fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    classDef note fill:#fff3e0,stroke:#ff9800,stroke-width:1px,stroke-dasharray: 5 5
+
+    class UI,FW zone
+    class GW,API zone
+    class CA zone
+    class DB,Cache,Broker,Obj,IdP data
+    class TNA,TNB data
+    class N1,N2 note
+
+    %% Zero Trust annotation
+    note N3 "Zero Trust: Verify explicitly,\nLeast privilege, Assume breach,\nContinuous verification" at API
+```

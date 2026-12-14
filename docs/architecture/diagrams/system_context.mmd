@@ -1,0 +1,82 @@
+# System Context Diagram
+
+```mermaid
+context Global Minds DPDP Platform
+    actor "Data Principal" as DP
+    actor "Organisation Admin" as OA
+    actor "DPO" as DPO
+    actor "Privacy Officer" as PO
+    actor "Legal Officer" as LO
+    actor "External Systems" as ES
+
+    package "Central Control Plane" {
+        "Global Minds DPDP Platform" as CC
+    }
+
+    package "Connector Plane" {
+        "On-Premises Agent" as PA
+        "AWS Connector" as CA
+        "Azure Connector" as ZA
+        "GCP Connector" as GA
+    }
+
+    package "Data Sources" {
+        "PostgreSQL (On-Premises)" as PSQL
+        "MySQL (On-Premises)" as MYSQL
+        "AWS RDS" as RDS
+        "Azure SQL" as AZSQL
+        "Google Cloud SQL" as GSQL
+        "S3 Bucket" as S3
+        "File Servers" as FS
+    }
+
+    package "Third-Party Services" {
+        "AWS Services" as AWS
+        "Azure Services" as AZ
+        "GCP Services" as GC
+        "Processor Vendors" as PV
+        "Consent Manager" as CM
+    }
+
+    DP -->|1. Reads notices| CC
+    DP -->|2. Provides consent| CC
+    DP -->|3. Submits requests| CC
+    DP -->|4. Receives responses| CC
+
+    OA -->|5. Manages organisation| CC
+    OA -->|6. Manages users| CC
+    OA -->|7. Configures policies| CC
+
+    DPO -->|8. Reviews consents| CC
+    DPO -->|9. Approves processing| CC
+    DPO -->|10. Reviews DPIAs| CC
+
+    PO -->|11. Manages notices| CC
+    PO -->|12. Publishes notices| CC
+
+    LO -->|13. Legal review| CC
+    LO -->|14. Reviews lawful basis| CC
+
+    CC -->|15. Processes consent| DP
+    CC -->|16. Provides notices| DP
+    CC -->|17. Manages rights requests| DP
+    CC -->|18. Returns evidence| DP
+
+    CC -->|19. Sends jobs| PA
+    CC -->|20. Sends jobs| CA
+    CC -->|21. Sends jobs| ZA
+    CC -->|22. Sends jobs| GA
+
+    PA -->|23. Discovers metadata| CC
+    PA -->|24. Classifies data| CC
+    PA -->|25. Returns evidence| CC
+
+    CA -->|26. AWS metadata| CC
+    ZA -->|27. Azure metadata| CC
+    GA -->|28. GCP metadata| CC
+
+    ES -->|29. API interactions| CC
+    CC -->|30. Returns API responses| ES
+
+    note on CC "Central control plane manages:\n- Tenant configuration\n- Users\n- Policies\n- Consent\n- Data inventory\n- Processing activities\n- Rights\n- Retention\n- Vendors\n- Incidents\n- Evidence\n- Reporting"
+```

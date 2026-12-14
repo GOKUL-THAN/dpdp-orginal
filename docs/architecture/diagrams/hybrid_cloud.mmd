@@ -1,0 +1,64 @@
+# Hybrid Cloud Architecture
+
+```mermaid
+graph TB
+    %% Central Services (Customer-selected cloud)
+    subgraph "Central Control Plane (Customer Cloud)"
+        direction TB
+        CC_API[NestJS API Gateway] -->|Auth| CC_GW[Connector Gateway]
+        CC_API -->|Postgres| CC_DB[(PostgreSQL)]
+        CC_API -->|Redis| CC_Cache[Redis]
+        CC_API -->|RabbitMQ| CC_Broker[RabbitMQ]
+        CC_API -->|MinIO| CC_Obj[MinIO Object Storage]
+    end
+    
+    %% On-Premises Sources
+    subgraph "On-Premises Infrastructure"
+        direction TB
+        OP_PSQL[PostgreSQL] -->|Connector Agent (mTLS)| CP_GW
+        OP_MySQL[MySQL] -->|Connector Agent (mTLS)| CP_GW
+        OP_SQLSrv[SQL Server] -->|Connector Agent (mTLS)| CP_GW
+        OP_Files[File Servers] -->|Connector Agent (mTLS)| CP_GW
+    end
+    
+    %% Cloud Providers
+    subgraph "AWS Environment"
+        direction TB
+        AWS_RDS[AWS RDS] -->|Connector (SigV4)| CP_GW
+        AWS_S3[S3] -->|Connector (SigV4)| CP_GW
+    end
+    
+    subgraph "Azure Environment"
+        direction TB
+        AZ_SQL[Azure SQL] -->|Connector (OAuth)| CP_GW
+        AZ_Blob[Azure Blob] -->|Connector (OAuth)| CP_GW
+    end
+    
+    subgraph "GCP Environment"
+        direction TB
+        GC_SQL[Cloud SQL] -->|Connector (OAuth)| CP_GW
+        GC_Bucket[Cloud Storage] -->|Connector (OAuth)| CP_GW
+    end
+    
+    %% Data Flow
+    CP_GW[Connector Gateway] -->|Metadata| CD[Data Discovery]
+    CD -->|Classification| CL[Classification Engine]
+    CL -->|Classified| ID[Data Inventory]
+    ID -->|Inventory| CC_API
+    
+    %% Feedback loops
+    CC_API -->|Policy Updates| CP_GW
+    CP_GW -->|Signed Jobs| Connector_Agents
+    Connector_Agents -->|Evidence| CC_API
+    
+    %% Style
+    classDef central fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    classDef onprem fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    classDef cloud fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    classDef connector fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+    
+    class CC_API,CC_GW,CC_DB,CC_Cache,CC_Broker central
+    class OP_PSQL,OP_MySQL,OP_SQLSrv,OP_Files onprem
+    class AWS_RDS,AWS_S3,AZ_SQL,AZ_Blob,GC_SQL,GC_Bucket cloud
+    class CP_GW connector
+```

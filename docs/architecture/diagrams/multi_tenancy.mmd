@@ -1,0 +1,43 @@
+# Multi-Tenant Architecture Diagram
+
+```mermaid
+graph TB
+    subgraph "Tenant A (Tenant-A)"
+        direction TB
+        TA_App[App Module] -->|Tenants| TA_DB[(PostgreSQL)]
+        TA_DB -->|RLS Policy| TA_App
+        TA_App -->|Users| TA_Auth[Auth Module]
+        TA_Auth -->|RBAC| TA_Auth
+    end
+
+    subgraph "Tenant B (Tenant-B)"
+        direction TB
+        TB_App[App Module] -->|Tenants| TB_DB[(PostgreSQL)]
+        TB_DB -->|RLS Policy| TB_App
+        TB_App -->|Users| TB_Auth[Auth Module]
+        TB_Auth -->|RBAC| TB_Auth
+    end
+
+    subgraph "Central Control Plane"
+        direction TB
+        CC_App[App Module] -->|Shared| CC_DB[(PostgreSQL)]
+        CC_App -->|Config| TA_DB
+        CC_App -->|Config| TB_DB
+        CC_App -->|Migrations| CC_DB
+    end
+
+    %% Tenant isolation
+    TA_DB -.|RLS: app.current_tenant_id.| TB_DB
+    TB_DB -.|RLS: app.current_tenant_id.| TA_DB
+
+    %% Cross-tenant protection
+    classDef tenant fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    class TA_DB, TB_DB tenant
+
+    classDef central fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    class CC_DB central
+
+    %% Isolation disclaimer
+    classDef isolation fill:#fff3e0,stroke:#ff9800,stroke-width:2px,stroke-dasharray: 5 5
+    %% Note: No direct cross-tenant data access possible via RLS
+```

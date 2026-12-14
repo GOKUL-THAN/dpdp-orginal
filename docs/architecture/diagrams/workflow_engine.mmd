@@ -1,0 +1,76 @@
+# Workflow Engine Diagram
+
+```mermaid
+stateDiagram-v2
+    [*] --> RECEIVED
+    
+    state RECEIVED {
+        [*] --> VERIFIED
+    }
+    
+    state VERIFIED {
+        [*] --> VALIDATED
+    }
+    
+    state VALIDATED {
+        [*] --> SYSTEMS_IDENTIFIED
+    }
+    
+    state SYSTEMS_IDENTIFIED {
+        [*] --> OWNERS_ASSIGNED
+    }
+    
+    state OWNERS_ASSIGNED {
+        [*] --> PROCESSORS_CONTACTED
+    }
+    
+    state PROCESSORS_CONTACTED {
+        [*] --> ACTION_EXECUTED
+    }
+    
+    state ACTION_EXECUTED {
+        [*] --> RESULT_VERIFIED
+    }
+    
+    state RESULT_VERIFIED {
+        [*] --> RESPONSE_PREPARED
+    }
+    
+    state RESPONSE_PREPARED {
+        [*] --> APPROVED
+    }
+    
+    state APPROVED {
+        [*] --> NOTIFIED
+    }
+    
+    state NOTIFIED {
+        [*] --> CLOSED
+    }
+    
+    %% Transitions
+    RECEIVED --> VERIFIED: Identity verified
+    VERIFIED --> VALIDATED: Request valid
+    VALIDATED --> SYSTEMS_IDENTIFIED: Systems located
+    SYSTEMS_IDENTIFIED --> OWNERS_ASSIGNED: Owners assigned
+    OWNERS_ASSIGNED --> PROCESSORS_CONTACTED: Processors contacted
+    PROCESSORS_CONTACTED --> ACTION_EXECUTED: Action executed
+    ACTION_EXECUTED --> RESULT_VERIFIED: Result verified
+    RESULT_VERIFIED --> RESPONSE_PREPARED: Response prepared
+    RESPONSE_PREPARED --> APPROVED: Approved by DPO/Legal
+    APPROVED --> NOTIFIED: Data Principal notified
+    NOTIFIED --> CLOSED: Closed with evidence
+    
+    %% Error/Exception paths
+    RECEIVED --> REJECTED: Invalid request
+    VALIDATED --> ESCALATED: SLA breach
+    ACTION_EXECUTED --> FAILED: Action failed
+    RESULT_VERIFIED --> ESCALATED: Verification failed
+    ESCALATED --> REOPENED: Request reopened
+    FAILED --> DOCUMENTED: Failure documented
+    
+    %% Notes
+    note right of RECEIVED: Request submitted via portal
+    note right of CLOSED: Closed with audit evidence
+    note right of ESCALATED: SLA-driven escalation
+```

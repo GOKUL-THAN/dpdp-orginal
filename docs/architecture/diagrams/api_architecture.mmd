@@ -1,0 +1,89 @@
+# API Architecture Diagram
+
+```mermaid
+graph TB
+    %% Versioned API endpoints
+    subgraph "API v1"
+        direction TB
+        
+        %% Tenant management
+        T1[T /api/v1/tenants] -->|GET/POST| API_GW
+        T2[T /api/v1/tenants/{id}] -->|GET/PUT/DELETE| API_GW
+        
+        %% Organisation management
+        O1[T /api/v1/organisations] -->|GET/POST| API_GW
+        O2[T /api/v1/organisations/{id}] -->|GET/PUT/DELETE| API_GW
+        
+        %% User management
+        U1[T /api/v1/users] -->|GET/POST| API_GW
+        U2[T /api/v1/users/{id}/roles] -->|GET/PUT| API_GW
+        
+        %% Role & permission
+        R1[T /api/v1/roles] -->|GET/POST| API_GW
+        R2[T /api/v1/permissions] -->|GET| API_GW
+        
+        %% Connector management
+        C1[T /api/v1/connectors] -->|GET/POST| API_GW
+        C2[T /api/v1/connectors/{id}/health] -->|GET| API_GW
+        C3[T /api/v1/connectors/{id}/revoke] -->|POST| API_GW
+        
+        %% Data discovery
+        D1[T /api/v1/discovery] -->|POST| API_GW
+        D2[T /api/v1/discovery/status] -->|GET| API_GW
+        
+        %% Inventory
+        I1[T /api/v1/inventory] -->|GET/POST| API_GW
+        I2[T /api/v1/inventory/search] -->|POST| API_GW
+        I3[T /api/v1/inventory/lineage/{id}] -->|GET| API_GW
+        
+        %% Classification
+        Cl1[T /api/v1/classification] -->|POST| API_GW
+        Cl2[T /api/v1/classification/rules] -->|GET/POST| API_GW
+        
+        %% Processing activities
+        P1[T /api/v1/processing-activities] -->|GET/POST| API_GW
+        P2[T /api/v1/purposes] -->|GET/POST| API_GW
+        P3[T /api/v1/lawful-bases] -->|GET| API_GW
+        
+        %% Notices
+        N1[T /api/v1/notices] -->|GET/POST| API_GW
+        N2[T /api/v1/notices/{id}/versions] -->|GET| API_GW
+        
+        %% Consent
+        Co1[T /api/v1/consents] -->|GET/POST| API_GW
+        Co2[T /api/v1/consents/withdraw] -->|POST| API_GW
+        Co3[T /api/v1/consents/{id}] -->|GET| API_GW
+        
+        %% Rights requests
+        RQ1[T /api/v1/rights-requests] -->|GET/POST| API_GW
+        RQ2[T /api/v1/rights-requests/{id}] -->|GET/PUT/DELETE| API_GW
+        
+        %% Retention & erasure
+        RE1[T /api/v1/retention] -->|GET/POST| API_GW
+        RE2[T /api/v1/legal-holds] -->|GET/POST| API_GW
+        RE3[T /api/v1/deletion] -->|POST| API_GW
+        
+        %% Incidents
+        I1[T /api/v1/incidents] -->|POST| API_GW
+        I2[T /api/v1/incidents/{id}] -->|GET/PUT/DELETE| API_GW
+        
+        %% Audit
+        A1[T /api/v1/audit] -->|GET| API_GW
+        A2[T /api/v1/evidence] -->|GET| API_GW
+    end
+    
+    %% API Gateway
+    API_GW[API Gateway] -->|Auth/Rate Limit| JWT[JWT Validation]
+    API_GW -->|Validate| RBAC[RBAC Check]
+    API_GW -->|Validate| Policy[Policy Evaluation]
+    
+    %% Style
+    classDef api fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    classDef gw fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef endpoint fill:#e8f5e9,stroke:#2e7d32,stroke-width:1px
+    classDef auth fill:#fff3e0,stroke:#ff9800,stroke-width:1px
+    
+    class T1,T2,O1,O2,U1,U2,R1,R2,C1,C2,C3,D1,D2,Cl1,Cl2,P1,P2,P3,N1,N2,Co1,Co2,Co3,RQ1,RQ2,RE1,RE2,RE3,I1,I2,A1,A2 api
+    class API_GW gw
+    class JWT,RBAC,Policy auth
+```
