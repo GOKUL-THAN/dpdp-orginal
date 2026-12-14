@@ -15,6 +15,7 @@ import { WorkflowEventsModule } from './workflow-events/workflow-events.module';
 import { AuditModule } from './audit/audit.module';
 import { LegalModule } from './legal/legal.module';
 import { CloudModule } from './cloud/cloud.module';
+import { KeyManagementModule } from './key-management/key-management.module';
 
 @Module({
   imports: [
@@ -65,6 +66,9 @@ import { CloudModule } from './cloud/cloud.module';
 
     // Multi-cloud adapter module
     CloudModule,
+
+    // Key management module
+    KeyManagementModule,
   ],
 
   providers: [
