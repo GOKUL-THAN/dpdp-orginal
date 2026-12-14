@@ -3,87 +3,280 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Global Minds DPDP Platform</title>
+    <meta name="theme-color" content="#10261d" />
+    <title>Global Minds DPDP</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <div class="app-shell">
-      <aside class="sidebar">
-        <div class="brand">Global Minds</div>
-        <nav aria-label="Primary navigation">
-          <a class="active" href="#overview">Overview</a>
-          <a href="#organisations">Organisations</a>
-          <a href="#sources">Data Sources</a>
-          <a href="#inventory">Inventory</a>
-          <a href="#consent">Consent</a>
-          <a href="#rights">Data Principal Rights</a>
-          <a href="#incidents">Incidents</a>
-          <a href="#audit">Audit Evidence</a>
-        </nav>
-      </aside>
-      <main>
-        <header class="topbar">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">GM</div>
           <div>
-            <p class="eyebrow">DPDP Governance Workspace</p>
-            <h1>Compliance overview</h1>
+            <strong>Global Minds</strong>
+            <span>DPDP Platform</span>
           </div>
-          <div class="tenant-control">
-            <label for="tenant-id">Tenant ID</label>
-            <input id="tenant-id" spellcheck="false" placeholder="Tenant UUID" />
+        </div>
+
+        <nav class="primary-nav" aria-label="Primary navigation">
+          <button class="nav-item active" data-view="overview" type="button">
+            <span class="nav-icon">⌂</span><span>Overview</span>
+          </button>
+          <button class="nav-item" data-view="organisations" type="button">
+            <span class="nav-icon">◈</span><span>Organisations</span>
+          </button>
+
+          <p class="nav-section">Data Governance</p>
+          <button class="nav-item" data-view="sources" type="button">
+            <span class="nav-icon">⇄</span><span>Data Sources</span>
+          </button>
+          <button class="nav-item" data-view="inventory" type="button">
+            <span class="nav-icon">▦</span><span>Data Inventory</span>
+          </button>
+          <button class="nav-item" data-view="classification" type="button">
+            <span class="nav-icon">◇</span><span>Classification</span>
+          </button>
+          <button class="nav-item" data-view="processing" type="button">
+            <span class="nav-icon">≡</span><span>Processing Activities</span>
+          </button>
+
+          <p class="nav-section">Privacy Operations</p>
+          <button class="nav-item" data-view="consent" type="button">
+            <span class="nav-icon">✓</span><span>Consent</span>
+          </button>
+          <button class="nav-item" data-view="rights" type="button">
+            <span class="nav-icon">◎</span><span>Principal Rights</span>
+          </button>
+          <button class="nav-item" data-view="retention" type="button">
+            <span class="nav-icon">◷</span><span>Retention</span>
+          </button>
+
+          <p class="nav-section">Assurance</p>
+          <button class="nav-item" data-view="incidents" type="button">
+            <span class="nav-icon">!</span><span>Incidents</span>
+          </button>
+          <button class="nav-item" data-view="audit" type="button">
+            <span class="nav-icon">▣</span><span>Audit Evidence</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="status-dot" id="sidebar-status-dot"></span>
+          <div>
+            <strong id="sidebar-status">Checking API</strong>
+            <span id="sidebar-tenant">No tenant selected</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation">☰</button>
+            <div>
+              <p class="breadcrumb">DPDP Governance / <span id="breadcrumb-view">Overview</span></p>
+              <h1 id="page-title">Compliance Overview</h1>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" id="refresh-status" type="button" aria-label="Refresh system status">↻</button>
+            <button class="icon-button" type="button" aria-label="Notifications">♢</button>
+            <div class="profile">
+              <div class="avatar">GM</div>
+              <div>
+                <strong>Administrator</strong>
+                <span>Tenant workspace</span>
+              </div>
+            </div>
           </div>
         </header>
 
-        <section id="overview" class="grid">
-          <article class="card">
-            <p class="label">API status</p>
-            <strong id="api-status">Checking...</strong>
-            <span id="api-detail">Waiting for readiness</span>
-          </article>
-          <article class="card">
-            <p class="label">Database</p>
-            <strong id="database-status">Checking...</strong>
-            <span>Readiness dependency</span>
-          </article>
-          <article class="card">
-            <p class="label">Deployments</p>
-            <strong>Foundation</strong>
-            <span>API and tenant boundary</span>
-          </article>
-        </section>
-
-        <section id="organisations" class="panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">Organisation management</p>
-              <h2>Legal entities</h2>
+        <main id="main-content">
+          <section class="view active" id="view-overview">
+            <div class="notice-banner">
+              <div class="notice-icon">i</div>
+              <div>
+                <strong>Governance workspace</strong>
+                <p>Configure the tenant and connect data sources to begin evidence collection. This platform does not automatically establish legal compliance.</p>
+              </div>
             </div>
-            <button id="refresh-organisations" type="button">Refresh</button>
-          </div>
-          <form id="organisation-form">
-            <label>
-              Legal name
-              <input name="legalName" required maxlength="255" />
-            </label>
-            <label>
-              Jurisdiction
-              <input name="jurisdiction" maxlength="100" />
-            </label>
-            <button type="submit">Add entity</button>
-          </form>
-          <div id="organisation-list" class="entity-list">
-            <p class="muted">Enter a tenant UUID to load organisations.</p>
-          </div>
-        </section>
 
-        <section class="notice">
-          <strong>Compliance note</strong>
-          <p>
-            This platform provides governance workflows and evidence. It does not by itself
-            establish legal compliance; qualified Indian privacy review is required.
-          </p>
-        </section>
-      </main>
+            <div class="metrics-grid">
+              <article class="metric-card">
+                <div class="metric-heading">
+                  <span class="metric-icon green">↗</span>
+                  <span class="metric-label">API Runtime</span>
+                </div>
+                <strong id="runtime-status">Checking</strong>
+                <p id="runtime-detail">Testing readiness endpoint</p>
+              </article>
+              <article class="metric-card">
+                <div class="metric-heading">
+                  <span class="metric-icon blue">▦</span>
+                  <span class="metric-label">Organisations</span>
+                </div>
+                <strong id="organisation-count">—</strong>
+                <p>Legal entities in this tenant</p>
+              </article>
+              <article class="metric-card">
+                <div class="metric-heading">
+                  <span class="metric-icon amber">⇄</span>
+                  <span class="metric-label">Data Sources</span>
+                </div>
+                <strong>0</strong>
+                <p>Connected sources</p>
+              </article>
+              <article class="metric-card">
+                <div class="metric-heading">
+                  <span class="metric-icon violet">▣</span>
+                  <span class="metric-label">Audit Evidence</span>
+                </div>
+                <strong>0</strong>
+                <p>Recorded events</p>
+              </article>
+            </div>
+
+            <div class="content-grid">
+              <article class="panel readiness-panel">
+                <div class="panel-header">
+                  <div>
+                    <p class="eyebrow">System readiness</p>
+                    <h2>Deployment checks</h2>
+                  </div>
+                  <button class="text-button" id="refresh-status-secondary" type="button">Refresh</button>
+                </div>
+                <div class="check-list">
+                  <div class="check-row">
+                    <span class="check-name"><span class="check-icon">A</span>Application API</span>
+                    <span class="check-status pending" id="api-check">Checking</span>
+                  </div>
+                  <div class="check-row">
+                    <span class="check-name"><span class="check-icon">D</span>PostgreSQL database</span>
+                    <span class="check-status pending" id="database-check">Checking</span>
+                  </div>
+                  <div class="check-row">
+                    <span class="check-name"><span class="check-icon">T</span>Tenant boundary</span>
+                    <span class="check-status pending" id="tenant-check">Waiting for tenant</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="panel quick-panel">
+                <div class="panel-header">
+                  <div>
+                    <p class="eyebrow">Quick actions</p>
+                    <h2>Workspace setup</h2>
+                  </div>
+                </div>
+                <button class="action-row" data-view="organisations" type="button">
+                  <span class="action-icon">+</span>
+                  <span><strong>Add legal entity</strong><small>Configure organisation hierarchy</small></span>
+                  <span>›</span>
+                </button>
+                <button class="action-row" data-view="sources" type="button">
+                  <span class="action-icon">⇄</span>
+                  <span><strong>Register data source</strong><small>Prepare connector connectivity</small></span>
+                  <span>›</span>
+                </button>
+                <button class="action-row" data-view="audit" type="button">
+                  <span class="action-icon">▣</span>
+                  <span><strong>Review audit evidence</strong><small>Open the evidence workspace</small></span>
+                  <span>›</span>
+                </button>
+              </article>
+            </div>
+          </section>
+
+          <section class="view" id="view-organisations">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Organisation management</p>
+                  <h2>Legal entities</h2>
+                </div>
+                <div class="tenant-picker">
+                  <label for="tenant-id">Tenant UUID</label>
+                  <input id="tenant-id" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000" />
+                  <button class="primary-button" id="refresh-organisations" type="button">Load</button>
+                </div>
+              </div>
+
+              <form id="organisation-form" class="entity-form">
+                <label>Legal name<input name="legalName" required maxlength="255" placeholder="Example Legal Entity Pvt Ltd" /></label>
+                <label>Jurisdiction<input name="jurisdiction" maxlength="100" placeholder="India" /></label>
+                <button class="primary-button" type="submit">Add entity</button>
+              </form>
+
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Legal entity</th><th>Jurisdiction</th><th>Status</th><th>Created</th></tr></thead>
+                  <tbody id="organisation-list">
+                    <tr><td colspan="4" class="empty-state">Enter a tenant UUID to load organisations.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="view module-view" id="view-sources">
+            <div class="module-hero">
+              <div><p class="eyebrow">Connector plane</p><h2>Data sources</h2><p>Register infrastructure and enterprise systems for metadata discovery.</p></div>
+              <button class="primary-button" type="button" id="register-source">Register source</button>
+            </div>
+            <div class="module-grid">
+              <article class="module-card"><span class="module-card-icon">P</span><h3>PostgreSQL</h3><p>Metadata discovery and read-only scanning.</p><span class="module-state">Adapter foundation</span></article>
+              <article class="module-card"><span class="module-card-icon">M</span><h3>MySQL</h3><p>Database schema and column inventory.</p><span class="module-state">Planned</span></article>
+              <article class="module-card"><span class="module-card-icon">☁</span><h3>Cloud databases</h3><p>AWS, Azure and GCP source adapters.</p><span class="module-state">Planned</span></article>
+            </div>
+          </section>
+
+          <section class="view module-view" id="view-inventory">
+            <div class="module-hero"><div><p class="eyebrow">Data intelligence</p><h2>Central inventory</h2><p>Connect discovery data to datasets, fields, owners and processing activities.</p></div></div>
+            <div class="module-grid">
+              <article class="module-card"><span class="module-card-icon">0</span><h3>Data sources</h3><p>No registered source in this workspace.</p></article>
+              <article class="module-card"><span class="module-card-icon">0</span><h3>Data elements</h3><p>No discovered elements available.</p></article>
+              <article class="module-card"><span class="module-card-icon">0</span><h3>Unowned fields</h3><p>Ownership cannot be assessed until discovery runs.</p></article>
+            </div>
+          </section>
+
+          <section class="view module-view" id="view-classification">
+            <div class="module-hero"><div><p class="eyebrow">Data classification</p><h2>Classification review</h2><p>Review proposed personal-data categories and analyst decisions.</p></div></div>
+            <div class="empty-panel"><span>◇</span><h3>No classification jobs</h3><p>Register a data source and run a metadata discovery job to create review items.</p></div>
+          </section>
+
+          <section class="view module-view" id="view-processing">
+            <div class="module-hero"><div><p class="eyebrow">Governance register</p><h2>Processing activities</h2><p>Map purposes, lawful bases, data fields and processors to accountable owners.</p></div></div>
+            <div class="empty-panel"><span>≡</span><h3>No processing activities</h3><p>Add an organisation first, then create versioned processing records.</p></div>
+          </section>
+
+          <section class="view module-view" id="view-consent">
+            <div class="module-hero"><div><p class="eyebrow">Consent operations</p><h2>Consent ledger</h2><p>Manage versioned notices and trace affirmative choices and withdrawals.</p></div></div>
+            <div class="empty-panel"><span>✓</span><h3>No consent events</h3><p>Consent records will appear after a notice and consent workflow is configured.</p></div>
+          </section>
+
+          <section class="view module-view" id="view-rights">
+            <div class="module-hero"><div><p class="eyebrow">Principal services</p><h2>Data principal rights</h2><p>Track access, correction, erasure and grievance requests.</p></div></div>
+            <div class="empty-panel"><span>◎</span><h3>No principal requests</h3><p>Verified requests and fulfilment evidence will appear here.</p></div>
+          </section>
+
+          <section class="view module-view" id="view-retention">
+            <div class="module-hero"><div><p class="eyebrow">Data lifecycle</p><h2>Retention and holds</h2><p>Configure retention, legal holds and approved deletion workflows.</p></div></div>
+            <div class="empty-panel"><span>◷</span><h3>No retention policies</h3><p>Create policies only after the organisation and data inventory are configured.</p></div>
+          </section>
+
+          <section class="view module-view" id="view-incidents">
+            <div class="module-hero"><div><p class="eyebrow">Security operations</p><h2>Breach and incidents</h2><p>Assess incidents, retain evidence and prepare authorised notifications.</p></div></div>
+            <div class="empty-panel"><span>!</span><h3>No open incidents</h3><p>Incident and breach cases are not currently recorded.</p></div>
+          </section>
+
+          <section class="view module-view" id="view-audit">
+            <div class="module-hero"><div><p class="eyebrow">Evidence repository</p><h2>Audit evidence</h2><p>Review immutable activity records and integrity verification.</p></div></div>
+            <div class="empty-panel"><span>▣</span><h3>No audit records</h3><p>Audit records require a connected database and completed workspace actions.</p></div>
+          </section>
+        </main>
+      </div>
     </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="/app.js"></script>
   </body>
 </html>
