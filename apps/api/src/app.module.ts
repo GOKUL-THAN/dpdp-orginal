@@ -1,0 +1,40 @@
+import { Module } from '@nestjs/common';
+import { TenancyModule } from './tenancy/tenancy.module';
+import { OrganisationModule } from './organisation/organisation.module';
+import { UsersModule } from './users/users.module';
+import { RolesModule } from './roles/roles.module';
+import { ConfigModule } from '@nestjs/config';
+import { TenantContextService } from './shared/tenant-context.service';
+import { ClsModule } from 'nestjs-cls';
+
+@Module({
+  imports: [
+    // Configuration - must be first
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ['.env', '.env.local', '.env.${process.env.NODE_ENV}'],
+      expandVariables: true,
+    }),
+
+    // CLS (Context Logical Storage) - for request-scoped data
+    ClsModule.forRoot({
+      global: true,
+      middleware: {
+        mount: true,
+        setup: (_request, _response, next) => {
+          next();
+        },
+      },
+    }),
+
+    // Tenancy context - provides current tenant to all services
+    TenancyModule,
+
+    // Core domain modules
+    OrganisationModule,
+    UsersModule,
+    RolesModule,
+  ],
+  providers: [TenantContextService],
+})
+export class AppModule {}
