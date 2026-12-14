@@ -11,6 +11,7 @@ import { LoggingInterceptor } from './logging.interceptor';
 import { ConnectorModule } from './connector/connector.module';
 import { WorkflowModule } from './workflow/workflow.module';
 import { OpaModule } from './policy/opa.module';
+import { WorkflowEventsModule } from './workflow-events/workflow-events.module';
 
 @Module({
   imports: [
@@ -49,6 +50,9 @@ import { OpaModule } from './policy/opa.module';
 
     // Policy and compliance module
     OpaModule,
+
+    // Workflow events module
+    WorkflowEventsModule,
   ],
 
   providers: [
