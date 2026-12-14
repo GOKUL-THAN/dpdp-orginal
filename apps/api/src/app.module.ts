@@ -8,6 +8,8 @@ import { TenantContextService } from './shared/tenant-context.service';
 import { ClsModule } from 'nestjs-cls';
 import { GlobalExceptionFilter } from './exception.filter';
 import { LoggingInterceptor } from './logging.interceptor';
+import { ConnectorModule } from './connector/connector.module';
+import { WorkflowModule } from './workflow/workflow.module';
 
 @Module({
   imports: [
@@ -36,6 +38,10 @@ import { LoggingInterceptor } from './logging.interceptor';
     OrganisationModule,
     UsersModule,
     RolesModule,
+
+    // Infrastructure modules
+    ConnectorModule,
+    WorkflowModule,
   ],
 
   providers: [
