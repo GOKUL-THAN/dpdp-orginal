@@ -20,7 +20,9 @@
     "noUnusedParameters": true,
     "isolatedModules": true,
     "strictFunctionTypes": true,
-    "moduleResolution": "node"
+    "moduleResolution": "node",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
   },
   "include": [
     "apps/api/src/**/*.ts"

@@ -17,6 +17,7 @@ import { LegalModule } from './legal/legal.module';
 import { CloudModule } from './cloud/cloud.module';
 import { KeyManagementModule } from './key-management/key-management.module';
 import { DeploymentModule } from './deployment/deployment.module';
+import { HealthController } from './health.controller';
 
 @Module({
   imports: [
@@ -81,6 +82,6 @@ import { DeploymentModule } from './deployment/deployment.module';
     LoggingInterceptor,
   ],
 
-  controllers: [],
+  controllers: [HealthController],
 })
 export class AppModule {}

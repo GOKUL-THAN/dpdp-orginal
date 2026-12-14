@@ -5,8 +5,8 @@
   "private": true,
   "scripts": {
     "build": "tsc --build",
-    "start": "node dist/main.js",
-    "dev": "ts-node --project tsconfig.json src/main.ts",
+    "start": "node dist/apps/api/src/main.js",
+    "dev": "ts-node --project tsconfig.json apps/api/src/main.ts",
     "lint": "eslint . --ext .ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

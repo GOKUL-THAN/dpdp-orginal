@@ -1,14 +1,15 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { DatabaseService } from '../shared/database/database.service';
 
 @Injectable()
 export class AuditService implements OnModuleInit {
   private readonly logger: Logger;
   private readonly dataSource: DataSource;
 
-  constructor(dataSource: DataSource) {
+  constructor(databaseService: DatabaseService) {
     this.logger = new Logger(AuditService.name);
-    this.dataSource = dataSource;
+    this.dataSource = databaseService.getDataSource();
   }
 
   onModuleInit() {
