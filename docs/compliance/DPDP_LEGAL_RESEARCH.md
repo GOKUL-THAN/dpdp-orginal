@@ -1,5 +1,39 @@
 # DPDP Legal Research
 
+**Research date:** 15 December 2026
+
+**Status:** Working implementation research. This is not legal advice. Final applicability and
+interpretation require qualified Indian privacy counsel. The source gateway for some official
+pages was unavailable during this pass; all factual commencement claims must be cross-checked
+against the Gazette notification and India Code before production use.
+
+## Primary sources
+
+- Digital Personal Data Protection Act, 2023, India Code
+- Digital Personal Data Protection Rules, 2025
+- G.S.R. 843(E), commencement notification
+- G.S.R. 846(E), Rules notification
+- G.S.R. 892(E), corrigendum
+- Gazette of India and subsequent official orders
+- Guidance published by the Data Protection Board of India
+
+## Research limitations
+
+The current repository contains prior draft text with commencement placeholders and some
+unverified dates. Those placeholders must not be promoted to a compliance conclusion.
+
+The implementation shall treat the legal-control registry as a versioned data set:
+
+- source gazette
+- source URL or document reference
+- legal provision
+- effective date
+- applicability logic
+- product control
+- legal review state
+- supersession record
+
+
 ## Regulatory Framework
 
 ### Digital Personal Data Protection Act, 2023 (DPDP Act)

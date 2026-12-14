@@ -1,5 +1,17 @@
 # DPDP Regulatory Timeline
 
+**Status:** Pending source-level verification
+
+| Reference | Document status | Product rule |
+|---|---|---|
+| G.S.R. 843(E) | Commencement notification identified for verification | Store effective dates centrally; do not hard-code |
+| G.S.R. 846(E) | Rules notification identified for verification | Map each rule to versioned controls |
+| G.S.R. 892(E) | Corrigendum identified for verification | Supersede affected draft mapping entries |
+| Subsequent Gazette notifications | Continuously monitored | Trigger legal-control impact assessment |
+
+The system must support future commencement stages and amendments. A provision may be
+configured as not applicable, pending review, applicable, or superseded.
+
 ## Timeline of Notifications and Amendments
 
 ### G.S.R. 843(E) – Act Commencement Notification

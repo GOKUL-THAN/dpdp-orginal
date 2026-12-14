@@ -1,5 +1,21 @@
 # DPDP Section-Rule Mapping
 
+**Implementation status:** Draft; every entry requires legal-review approval.
+
+| Legal area | Act provision | Rule dependency | Product capability | Legal status |
+|---|---|---|---|---|
+| Notice and informed consent | Act, Part on personal data obligations | Rules as notified | Versioned notices, purpose mapping, receipt evidence | Mandatory when applicable |
+| Data Principal rights | Act sections on rights | Rules as notified | Request intake, identity verification, fulfilment workflow | Mandatory when applicable |
+| Breach assessment and notification | Act section 8 and related provisions | Rules as notified | Incident workflow, harm assessment, notification preparation | Mandatory when applicable |
+| Retention and erasure | Act purpose limitation and erasure rights | Rules as notified | Retention policy, legal holds, approved deletion | Mandatory when applicable |
+| Significant Data Fiduciary duties | Act provisions for SDF | Rules as notified | DPO/DPO-equivalent workflow, DPIA, audit | Conditional |
+| Data Protection Board matters | Act provisions for Board | Rules as notified | Grievance and appeal evidence | Mandatory when applicable |
+| Children's personal data | Act provisions on children | Rules as notified | Guardian verification and child-specific controls | Mandatory when applicable |
+| Consent Manager | Act provisions on Consent Managers | Rules as notified | Only a consent-management component unless separately registered | Context dependent |
+
+No entry above should be interpreted as complete legal advice. The platform must expose
+regulatory evidence and organisational review tasks rather than claim automatic compliance.
+
 ## Mapping DPDP Act Sections to Rules
 
 This document maps each DPDP Act section to the corresponding Rule number and documents the legal obligation, applicability, and product functionality requirements.
