@@ -12,6 +12,7 @@ import { ConnectorModule } from './connector/connector.module';
 import { WorkflowModule } from './workflow/workflow.module';
 import { OpaModule } from './policy/opa.module';
 import { WorkflowEventsModule } from './workflow-events/workflow-events.module';
+import { AuditModule } from './audit/audit.module';
 
 @Module({
   imports: [
@@ -53,6 +54,9 @@ import { WorkflowEventsModule } from './workflow-events/workflow-events.module';
 
     // Workflow events module
     WorkflowEventsModule,
+
+    // Audit module
+    AuditModule,
   ],
 
   providers: [
