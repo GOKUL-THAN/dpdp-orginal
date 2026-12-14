@@ -14,6 +14,7 @@ import { OpaModule } from './policy/opa.module';
 import { WorkflowEventsModule } from './workflow-events/workflow-events.module';
 import { AuditModule } from './audit/audit.module';
 import { LegalModule } from './legal/legal.module';
+import { CloudModule } from './cloud/cloud.module';
 
 @Module({
   imports: [
@@ -61,6 +62,9 @@ import { LegalModule } from './legal/legal.module';
 
     // Legal control versioning module
     LegalModule,
+
+    // Multi-cloud adapter module
+    CloudModule,
   ],
 
   providers: [

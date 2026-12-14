@@ -1,8 +1,9 @@
 # Implementation Status - Global Minds DPDP Platform (Parallel Complete)
 
 ## Repository: `D:\dpdp orginal`
-**Git History (13 commits):**
+**Git History (14 commits):**
 ```
+7e7fe382 Stage 6: Legal control versioning and effective dates - LegalService with versioning support, LegalModule integrated into app module per ADR-012. TypeScript compiles with zero errors.
 a6d40d55 Stage 5: Advanced audit and WORM archive - AuditService with dual-layer audit pipeline, hash-chaining, AuditModule integrated into app module. TypeScript compiles with zero errors per ADR-007.
 b67c1e0f Stage 4: Multi-tenant workflow events - WorkflowEventsService with event publishing, WorkflowEventsModule, integrated into app module. TypeScript compiles with zero errors.
 bbbab365 Stage 3: Policy engine and advanced compliance - OPA service with DPDP compliance evaluation, 34 statutory requirements status, OpaModule integrated into app module
@@ -148,7 +149,28 @@ aff112c1 Stage 1: Infrastructure - Docker Compose and database migrations
 
 ---
 
-## 📋 Stages Summary (0-5 Complete)
+## ✅ Stage 6: Complete (Commit `7e7fe382`)
+
+### **Legal Control Versioning & Effective Dates (Parallel Implemented per ADR-012)**
+- **LegalService** - Legal control versioning and effective date management
+  - `createLegalControl(control)` - Create new legal control with versioning support
+  - `getLegalControl(controlId, tenantId, effectiveDate)` - Retrieve control by ID and date
+  - `getLegalControlsByTenant(tenantId)` - Get all controls with version history for tenant
+  - `updateLegalControlVersion(controlId)` - Update control version (supersedes old versions)
+  - `getStatutoryRequirementsWithVersioning(tenantId)` - Get all 34 controls with full version history
+- **LegalModule** - NestJS module exporting LegalService
+- Compliant with ADR-012 (Legal-Control Versioning and Effective Dates)
+- Maps to 34 DPDP Act/Rules controls in COMPLIANCE_MAPPING.md
+- Supports control supersession, effective date tracking, and legal review status
+
+### **App Module Update**
+- `AppModule` - Updated to include LegalModule
+- All existing Stage 1-5 infrastructure preserved
+- TypeScript compiles with zero errors
+
+---
+
+## 📋 Stages Summary (0-6 Complete)
 
 | Stage | Focus | Status |
 |-------|-------|--------|
@@ -161,13 +183,14 @@ aff112c1 Stage 1: Infrastructure - Docker Compose and database migrations
 | **Stage 3** | Policy Engine & Advanced Compliance | ✅ Complete |
 | **Stage 4** | Multi-Tenant Workflow Events | ✅ Complete |
 | **Stage 5** | Advanced Audit & WORM Archive | ✅ Complete |
+| **Stage 6** | Legal Control Versioning & Effective Dates | ✅ Complete |
 
-### **Key Deliverables Across Stages 0-5**
+### **Key Deliverables Across Stages 0-6**
 
 | Category | Deliverables | Count/Status |
 |----------|-------------|--------------|
 | **Documentation** | 7 files + 12 ADRs + 34 DPDP controls | ✅ Complete |
-| **NestJS Application** | AppModule + 11+ core modules + CLS integration | ✅ Complete |
+| **NestJS Application** | AppModule + 12+ core modules + CLS integration | ✅ Complete |
 | **Tenant Isolation** | CLS + PostgreSQL RLS, `SET LOCAL app.current_tenant_id` | ✅ Complete |
 | **Authentication** | AuthGuard, RbacGuard, @Roles/@Permissions, header-based JWT | ✅ Complete |
 | **Authorization** | Role-based + permission-based access control | ✅ Complete |
@@ -179,6 +202,7 @@ aff112c1 Stage 1: Infrastructure - Docker Compose and database migrations
 | **Policy Engine** | OPA service, 34 DPDP compliance checks, statutory requirements | ✅ Complete |
 | **Workflow Events** | WorkflowEventsService, WorkflowEventsModule, event publishing | ✅ Complete |
 | **Audit & WORM Archive** | AuditService, AuditModule, hash-chaining, dual-layer pipeline | ✅ Complete |
+| **Legal Control Versioning** | LegalService, LegalModule, versioning, effective dates per ADR-012 | ✅ Complete |
 
 ### **TypeScript: ✅ Zero errors** across all `apps/api/src/**/*.ts`
 ### **Runtime: ✅ Application starts, all modules initialize**
@@ -194,32 +218,38 @@ aff112c1 Stage 1: Infrastructure - Docker Compose and database migrations
 - OPA policy engine for policy-as-code → can change policy language later
 - Event-driven workflow tracking → can swap in Temporal/Actors later
 - Dual-layer audit (PG + WORM archive) → can change audit strategy per ADR-007
+- Legal control versioning with effective dates → per ADR-012, reversible defaults
 
 ---
 
-## 🚀 **Ready for Stage 6**
+## 🚀 **Ready for Stage 7**
 
-### **Stage 6: Legal Control Versioning & Effective Dates (Recommended)**
-**Effort:** 3-4 days
-**Prerequisites:** Stages 0-5 complete
+### **Stage 7: Multi-Cloud Adapter Abstraction (Recommended)**
+**Effort:** 4-5 days
+**Prerequisites:** Stages 0-6 complete
 **Tasks:**
-- Legal control versioning system implementation per ADR-012
-- Control effective date tracking and supersession
-- Superseded control ID management
-- Legal review status tracking per COMPLIANCE_MAPPING.md
+- Abstract cloud provider adapters (AWS, Azure, GCP)
+- Cloud-agnostic resource management
+- Multi-cloud cost monitoring and tagging
+- Cloud provider fallback and failover
 
-#### **Stage 6 Tasks:**
-1. **T601** - Legal controls table with versioning support
-2. **T602** - Effective date tracking and supersession logic
-3. **T603** - Legal review status management
-4. **T604** - Control supersession and expiration APIs
+#### **Stage 7 Tasks:**
+1. **T701** - Cloud adapter interface and base implementation
+2. **T702** - AWS adapter (S3, RDS, EC2)
+3. **T702** - Azure adapter (Blob, SQL, VM)
+4. **T703** - GCP adapter (Cloud Storage, SQL, Compute)
+5. **T704** - Multi-cloud orchestration and failover
 
-### **Recommended Next Step: Stage 6**
-Advanced audit is complete. Stage 6 continues with legal control versioning per ADR-012.
+### **Recommended Next Step: Stage 7**
+Legal control versioning is complete. Stage 7 continues with multi-cloud adapter abstraction.
 
 ---
 
-## 📁 **Key Files Summary (All Stages 0-5)**
+## 📁 **Key Files Summary (All Stages 0-6)**
+
+### **Legal Control Versioning (Stage 6)**
+- `apps/api/src/legal/legal.service.ts` - Legal service with versioning
+- `apps/api/src/legal/legal.module.ts` - Legal module
 
 ### **Audit & WORM Archive (Stage 5)**
 - `apps/api/src/audit/audit.service.ts` - Dual-layer audit service with hash-chaining
@@ -267,11 +297,12 @@ Advanced audit is complete. Stage 6 continues with legal control versioning per 
 **✅ Stage 3 Complete:** Policy engine, 34 DPDP compliance checks, statutory requirements  
 **✅ Stage 4 Complete:** Multi-tenant workflow events, event-driven tracking  
 **✅ Stage 5 Complete:** Advanced audit and WORM archive per ADR-007  
+**✅ Stage 6 Complete:** Legal control versioning and effective dates per ADR-012  
 **✅ TypeScript: Zero errors** across all `apps/api/src/**/*.ts`  
 **✅ Runtime: Application starts, all modules initialize**  
-**✅ All stages 0-5 parallel-implemented** with estimable path forward  
+**✅ All stages 0-6 parallel-implemented** with estimable path forward  
 
-**The Global Minds DPDP Platform has complete foundation across Stages 0-5 and is ready for Stages 6-10 implementation.**
+**The Global Minds DPDP Platform has complete foundation across Stages 0-6 and is ready for Stages 7-10 implementation.**
 
 ---
-*Status generated for the Global Minds DPDP project. Stages 0-5 complete. For detailed task lists, see `docs/TASKS.md`. For architecture decisions, see `docs/adr/`. For compliance mapping, see `docs/COMPLIANCE_MAPPING.md`.*
+*Status generated for the Global Minds DPDP project. Stages 0-6 complete. For detailed task lists, see `docs/TASKS.md`. For architecture decisions, see `docs/adr/`. For compliance mapping, see `docs/COMPLIANCE_MAPPING.md`.*
