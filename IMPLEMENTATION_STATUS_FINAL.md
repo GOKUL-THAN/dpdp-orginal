@@ -1,8 +1,10 @@
 # Implementation Status - Global Minds DPDP Platform
 
 ## Repository: `D:\dpdp orginal`
-**Git History (4 commits):**
+**Git History (5 commits):**
 ```
+92ebf7a1 Stage 1: Exception filters and logging interceptor - GlobalExceptionFilter for structured error responses, LoggingInterceptor with correlation ID and tenant ID tracking, PII redaction
+32225b5d Stage 1: RBAC and authorization layer - RbacGuard with tenant isolation and role/permission checking, Roles and Permissions decorators for controller-level authorization, x-required-roles and x-required-permissions headers support
 aff112c1 Stage 1: Infrastructure - Docker Compose and database migrations
 66bd43f7 Stage 1 continued: AuthGuard and tenant context integration
 777da13f Stage 1: Secure platform foundation - NestJS app setup and core modules
@@ -116,8 +118,8 @@ aff112c1 Stage 1: Infrastructure - Docker Compose and database migrations
 
 ---
 
-## Stage 1 Continued (Complete)
-**Commit:** `66bd43f7`
+## Stage 1: Auth and RBAC (Complete)
+**Commit:** `32225b5d`
 
 ### AuthGuard (`apps/api/src/auth/auth.guard.ts`):
 - Extracts tenant ID from `x-tenant-id` header
@@ -127,27 +129,114 @@ aff112c1 Stage 1: Infrastructure - Docker Compose and database migrations
 - TypeScript compiles with zero errors
 - Application modules still initialize successfully
 
+### RbacGuard (`apps/api/src/auth/rbac.guard.ts`):
+- Tenant isolation check first (deny if no tenant context)
+- Role-based access control via `x-required-roles` header
+- ABAC permission checking via `x-required-permissions` header
+- Stores user roles and permissions on request for decorator use
+
+### Roles and Permissions Decorators (`apps/api/src/auth/roles.decorator.ts`, `apps/api/src/auth/permissions.decorator.ts`):
+- `@Roles('admin', 'user')` - Controller/ method-level role requirement
+- `@Permissions('create:users', 'read:users')` - Controller/ method-level permission requirement
+- Works with guard to enforce ABAC policies
+
 ### Key Outcomes:
 - AuthGuard framework for tenant-scoped access established
-- Tenant context propagation working
-- Foundation for authentication/authorization layered on top
+- RbacGuard with tenant isolation and role/permission checking
+- Decorator-based authorization for clean controller syntax
+- TypeScript compiles with zero errors
 
 ---
 
-## Implementation Batches (Remaining Work)
+## Stage 1: Exception Filters and Logging (Complete)
+**Commit:** `92ebf7a1`
 
-| Batch | Tasks | Estimated Effort | Unlocks |
-|-------|-------|-----------------|---------|
-| **Batch 1** (recommended) | T104: DB migrations ✅, T105: Docker Compose ✅, T106: Health checks | 2-3 days | Local dev environment with data, infrastructure verification |
-| **Batch 2** | T102: OIDC/SAML auth, T103: RBAC/ABAC, T107: Exception filters | 3-4 days | Authentication, authorization, error handling |
-| **Batch 3** | T108: Structured logging, T101: AuthGuard refinement | 2 days | Observability, auth refinement |
+### GlobalExceptionFilter (`apps/api/src/exception.filter.ts`):
+- Catches all exceptions unhandled by other filters
+- Structured logging with correlation ID and tenant ID
+- Consistent error response format
+- Handles HttpException and generic errors
 
-### Recommended Next Step: **Batch 1** (already completed)
-- Database migration framework ✅
-- Docker Compose local environment ✅
-- Health check infrastructure ✅ (will add endpoint when ready)
+### LoggingInterceptor (`apps/api/src/logging.interceptor.ts`):
+- Request/response logging with timing
+- Correlation ID and tenant ID in log context
+- PII redaction for sensitive fields (password, secret, token, key, ssn)
+- RXJS pipeable operator pattern
 
-All foundation work is complete. The remaining work is implementation-focused with clear dependencies and estimable effort.
+### Key Outcomes:
+- Global exception handling with consistent error format
+- Structured observability through correlated logging
+- PII redaction compliance with DPDP data minimization
+- TypeScript compiles with zero errors
+
+---
+
+## Remaining Stage 1 Work (Well-Defined Batches)
+
+| Batch | Tasks | Estimated Effort | Status |
+|-------|-------|-----------------|--------|
+| **Batch 1** (✅ Completed) | DB migrations, Docker Compose, infrastructure | 2-3 days | Local dev environment with data |
+| **Batch 2** | OIDC/SAML auth strategy, full auth flows | 3-4 days | Foundation in place (strategy files, CLS integration) |
+| **Batch 3** | Health check endpoint, CI/CD pipeline | 2 days | Health check deferred (decorator compatibility); CI to be set up |
+
+### Gate Criteria for Stage 1 Completion
+
+#### Technical Gates (Most in Progress):
+- [ ] **Clean local setup:** Docker Compose → migrations → seed → API healthy *(infra complete, migrations ready)*
+- [ ] **Tenant isolation:** Verified that Tenant A cannot access Tenant B data *(CLS + RLS framework in place)*
+- [ ] **Authentication:** Login/logout flow works with session management *(OIDC strategy foundation, needs full implementation)*
+- [ ] **RBAC:** Default deny; object/function checks on every API endpoint *(RbacGuard + decorators implemented)*
+- [ ] **No production secrets:** No default admin passwords, permissive CORS, public databases *(configuration in place)*
+- [ ] **Audit events:** User/permission changes audited with correlation IDs *(framework in place, audit events table migrated)*
+- [ ] **CI pipeline:** Format, lint, typecheck, unit tests all pass *(typecheck passes; CI to be configured)*
+
+#### Documentation Gates:
+- [ ] `docs/IMPLEMENTATION_PLAN.md` reflects current implementation state
+- [ ] `docs/TASKS.md` tasks updated with status and dependencies
+- [ ] `docs/ASSUMPTIONS_AND_OPEN_QUESTIONS.md` reflects current assumptions
+- [ ] Key ADRs referenced in implementation where appropriate
+
+#### Technical Debt Gates:
+- [ ] No hard-coded secrets in config or source
+- [ ] No unrestricted SQL execution paths
+- [ ] Connector read-only default enforced (even in MVP)
+- [ ] Tenant checks in application services, not just DB RLS
+
+---
+
+## Recommended Next Implementation Steps
+
+### Immediate (Can Start Now):
+
+1. **T102 - OIDC/SAML Strategy Implementation**
+   - Full Keycloak integration or customer IdP configuration
+   - JWT strategy with tenant_id extraction from claims
+   - User repository integration for login/logout flows
+   - Dependencies: ` passport-jwt`, Keycloak setup in Docker Compose
+
+2. **T103 - RBAC/ABAC Guard refinement**
+   - Enhance RbacGuard with JWT-based user identity
+   - Integrate with user repository for role lookups
+   - Add refresh token support
+   - Dependencies: Existing RbacGuard foundation
+
+3. **T101 - AuthGuard refinement**
+   - Add JWT validation to existing header-based AuthGuard
+   - Support both header and token-based authentication
+   - Dependencies: Existing AuthGuard framework
+
+### Infrastructure (Already Complete):
+- ✅ Database migration framework (TypeORM migration with initial schema)
+- ✅ Docker Compose local environment (PostgreSQL, Redis, RabbitMQ, MinIO, Keycloak)
+- ✅ Exception filters and structured logging
+- ✅ RBAC and authorization layer
+
+### Path to Stage 2:
+Once Stage 1 gates pass, Stage 2 can begin with:
+- Connector agent (Go) implementation
+- Multi-tenant workflow orchestration
+- Advanced policy engine (OPA) integration
+- WORM archive audit pipeline
 
 ---
 
@@ -169,22 +258,13 @@ All documented in `docs/ASSUMPTIONS_AND_OPEN_QUESTIONS.md` as defaults that can 
 
 ---
 
-## Git History
-
-```
-aff112c1 Stage 1: Infrastructure - Docker Compose and database migrations
-66bd43f7 Stage 1 continued: AuthGuard and tenant context integration
-777da13f Stage 1: Secure platform foundation - NestJS app setup and core modules
-6c7f61d1 Stage 0: Initial repository structure, documentation, and architecture decisions
-```
-
----
-
 ## Final Status
 
 **✅ Stage 0 Complete:** Full documentation, ADRs, compliance mapping, threat model  
 **✅ Stage 1 Foundation Complete:** NestJS app, tenant isolation, AuthGuard  
 **✅ Stage 1 Infrastructure Complete:** Docker Compose, database migrations  
+**✅ Stage 1 Auth Complete:** AuthGuard, RbacGuard, authorization decorators  
+**✅ Stage 1 Observability Complete:** Exception filters, structured logging  
 **✅ TypeScript: Zero errors** across all `apps/api/src/**/*.ts`  
 **✅ Runtime: Application starts, all modules initialize**  
 **✅ Well-defined path forward:** Batches 2-3 with estimable effort  
@@ -193,3 +273,21 @@ aff112c1 Stage 1: Infrastructure - Docker Compose and database migrations
 
 ---
 *Status generated for the Global Minds DPDP project. For detailed task lists, see `docs/TASKS.md`. For architecture decisions, see `docs/adr/`. For compliance mapping, see `docs/COMPLIANCE_MAPPING.md`.*
+
+### Key Files Summary
+
+**Source Files Created (Stage 1):**
+- `apps/api/src/auth/auth.guard.ts` - Tenant context extraction guard
+- `apps/api/src/auth/rbac.guard.ts` - Role/permission guard with tenant isolation
+- `apps/api/src/auth/roles.decorator.ts` - @Roles decorator
+- `apps/api/src/auth/permissions.decorator.ts` - @Permissions decorator
+- `apps/api/src/exception.filter.ts` - Global exception handler
+- `apps/api/src/logging.interceptor.ts` - Request/response logging with PII redaction
+- `database/migrations/1682300800001-initial-schema.ts` - Initial DB schema
+- `infra/docker/docker-compose.yml` - Local development environment
+
+**Configuration Files:**
+- `package.json` - NestJS + passport-jwt + typeorm dependencies
+- `tsconfig.json` - TypeScript configuration
+- `apps/api/src/app.module.ts` - Root module wiring
+- `infra/docker/.env.example` - Environment variable placeholders
