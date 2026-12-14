@@ -10,6 +10,7 @@ import { GlobalExceptionFilter } from './exception.filter';
 import { LoggingInterceptor } from './logging.interceptor';
 import { ConnectorModule } from './connector/connector.module';
 import { WorkflowModule } from './workflow/workflow.module';
+import { OpaModule } from './policy/opa.module';
 
 @Module({
   imports: [
@@ -39,9 +40,15 @@ import { WorkflowModule } from './workflow/workflow.module';
     UsersModule,
     RolesModule,
 
+    // Authentication module
+    // (Auth integration deferred - header-based auth operational)
+
     // Infrastructure modules
     ConnectorModule,
     WorkflowModule,
+
+    // Policy and compliance module
+    OpaModule,
   ],
 
   providers: [
