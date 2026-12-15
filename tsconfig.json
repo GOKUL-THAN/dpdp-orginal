@@ -26,6 +26,7 @@
   },
   "include": [
     "apps/api/src/**/*.ts",
+    "api/**/*.ts",
     "tests/**/*.ts"
   ],
   "exclude": ["node_modules", "dist", ".git"]
